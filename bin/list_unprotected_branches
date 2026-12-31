@@ -1,0 +1,39 @@
+#!/usr/bin/env ruby
+
+require "bundler/inline"
+gemfile do
+  source "https://rubygems.org"
+  gem "multi_repo", ">= 0.4.0", require: "multi_repo/cli"
+end
+
+require_relative "../lib/ensure_branch_protection"
+
+opts = Optimist.options do
+  synopsis "List the unprotected branches in every repo of a GitHub org, other than the ignored ones (config/protected_branches.yml). " \
+           "Branches marked '(missing protection)' should be protected; run bin/update_org_branch_protection to fix them. " \
+           "Branches marked '(reachable from default branch; can be deleted)' have no commits that are not already in the default branch. " \
+           "Other branches should either be added to the config or be deleted."
+
+  opt :org, "The GitHub org to work with", :type => :string, :required => true
+  opt :repo, "Individual repo(s) to work with, instead of every repo in the org", :type => :strings
+end
+
+repo_names = opts[:repo] || MultiRepo::Service::Github.org_repo_names(opts[:org])
+
+repo_names.each do |repo_name|
+  protection  = EnsureBranchProtection.new(repo_name)
+  expected    = protection.expected_branches
+  unprotected = protection.unprotected_branches
+
+  puts MultiRepo::CLI.header(repo_name)
+  unprotected.each do |branch|
+    if expected.include?(branch)
+      puts "#{branch} (missing protection)".red
+    elsif protection.reachable_from_default_branch?(branch)
+      puts "#{branch} (reachable from default branch; can be deleted)".yellow
+    else
+      puts branch
+    end
+  end
+  puts
+end

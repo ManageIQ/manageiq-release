@@ -6,6 +6,8 @@ gemfile do
   gem "multi_repo", ">= 0.4.0", require: "multi_repo/cli"
 end
 
+require_relative "../lib/ensure_branch_protection"
+
 opts = Optimist.options do
   opt :plugin, "Whether or not this is a ManageIQ plugin", :type => :boolean, :required => true
   opt :repo_set, "The repo_set this repo should belong to", :type => :string, :default => "master"
@@ -23,7 +25,7 @@ end
 puts "\n** Updating Repo Settings"
 MultiRepo::Helpers::UpdateRepoSettings.new(repo.name, **opts).run
 puts "\n** Updating Branch Protection"
-MultiRepo::Helpers::UpdateBranchProtection.new(repo.name, **opts.merge(:branch => "master")).run
+EnsureBranchProtection.new(repo.name, **opts).run
 puts "\n** Updating Labels"
 MultiRepo::Helpers::UpdateLabels.new(repo.name, **opts).run
 if opts[:plugin]
