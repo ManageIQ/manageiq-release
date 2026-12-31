@@ -1,0 +1,89 @@
+---
+# Branches to be protected if seen in any repo. The default branch is always
+# protected, so it doesn't need to be listed.
+#
+# Entries can be fnmatch patterns, as used by GitHub rulesets: * doesn't match
+# a /, [0-9] sets work, but [^0-9], {a,b} and regexes are not supported.
+protected_branches:
+# Release branches
+- anand
+- botvinnik
+- capablanca
+- darga
+- euwe
+- fine
+- gaprindashvili
+- hammer
+- ivanchuk
+- jansa
+- kasparov
+- lasker
+- morphy
+- najdorf
+- oparin
+- petrosian
+- quinteros
+- radjabov
+- spassky
+- tal
+# Container repo branches, e.g. 2-el9
+- "[0-9]*-el[0-9]*"
+# GitHub pages
+- gh-pages
+
+ignored_branches:
+- dependabot/*
+- miq-bot/*
+- renovate/*
+- whitesource/*
+
+# Branches that are protected only in the given repo
+repo_branches:
+  ManageIQ/activerecord-virtual_attributes:
+  - "*-stable"
+  ManageIQ/ansible-manageiq-automate:
+  - v[0-9]*
+  ManageIQ/ansible-manageiq-vmdb:
+  - v[0-9]*
+  ManageIQ/azure-armrest:
+  - "*.x"
+  ManageIQ/container-build_tools:
+  - v[0-9]*
+  ManageIQ/container-httpd:
+  - master # Default branch is an -el branch
+  ManageIQ/container-memcached:
+  - master # Default branch is an -el branch
+  ManageIQ/container-postgresql:
+  - master # Default branch is an -el branch
+  ManageIQ/floe:
+  - "*.z"
+  ManageIQ/inventory_refresh:
+  - "*.z"
+  ManageIQ/kubeclient:
+  - "*.x"
+  - "*.y"
+  - "*.z"
+  ManageIQ/manageiq.github.io:
+  - master # Default branch is build
+  ManageIQ/manageiq-appliance_console:
+  - v[0-9]*
+  ManageIQ/manageiq-loggers:
+  - "*.z"
+  ManageIQ/manageiq-messaging:
+  - "*.z"
+  ManageIQ/manageiq-postgres_ha_admin:
+  - v[0-9]*stable
+  ManageIQ/manageiq-smartstate:
+  - "[0-9]*"
+  ManageIQ/miq_bot:
+  - v[0-9]*
+  ManageIQ/nutanix_clustermgmt-sdk-ruby:
+  - "*.z"
+  ManageIQ/nutanix_vmm-sdk-ruby:
+  - "*.z"
+  ManageIQ/nutanix_volumes-sdk-ruby:
+  - "*.z"
+  ManageIQ/ovirt_metrics:
+  - "*.x"
+  ManageIQ/vmware_web_service:
+  - "*.z"

@@ -1,0 +1,26 @@
+#!/usr/bin/env ruby
+
+require "bundler/inline"
+gemfile do
+  source "https://rubygems.org"
+  gem "multi_repo", ">= 0.4.0", require: "multi_repo/cli"
+end
+
+require_relative "../lib/ensure_branch_protection"
+
+opts = Optimist.options do
+  synopsis "Ensure the default branch and release branches (config/protected_branches.yml) are protected in every repo of a GitHub org."
+
+  opt :org, "The GitHub org to work with", :type => :string, :required => true
+
+  MultiRepo::CLI.common_options(self, :only => :dry_run)
+  opt :repo, "Individual repo(s) to work with, instead of every repo in the org", :type => :strings
+end
+
+repo_names = Array(opts[:repo]).presence || MultiRepo::Service::Github.org_repo_names(opts[:org])
+
+repo_names.each do |repo_name|
+  puts MultiRepo::CLI.header(repo_name)
+  EnsureBranchProtection.new(repo_name, **opts).run
+  puts
+end
